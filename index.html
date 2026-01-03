@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Finora — Modern Finance Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+
+<style>
+body{
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#e8ecff,#f9fbff);
+}
+.dark body{background:linear-gradient(135deg,#0f172a,#020617);}
+.glass{
+  backdrop-filter:blur(18px);
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.45);
+  box-shadow:0 15px 28px rgba(0,0,0,.08);
+  transition:.25s ease;
+}
+.dark .glass{background:rgba(20,20,20,.55);border-color:rgba(255,255,255,.12);}
+.glass:hover{transform:translateY(-2px);}
+.btn{
+  border-radius:14px;
+  padding:.6rem 1rem;
+  background:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.4);
+  backdrop-filter:blur(10px);
+  transition:.25s;
+}
+.dark .btn{background:rgba(30,30,30,.6);}
+.btn:hover{background:white;}
+.table-row:hover{background:rgba(0,0,0,.03);}
+.sidebar{transition:.3s;width:250px;}
+.sidebar.collapsed{width:70px;}
+.hide-when-collapsed{transition:.2s;}
+.sidebar.collapsed .hide-when-collapsed{opacity:0;pointer-events:none;}
+.modal-bg{background:rgba(0,0,0,.45);}
+input,select{outline:none;}
+</style>
+</head>
+
+<body class="min-h-screen">
+
+<div class="flex">
+
+<!-- ================= SIDEBAR ================= -->
+<aside id="sidebar" class="sidebar glass h-screen p-4 fixed">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="font-bold text-lg hide-when-collapsed">Finora</h2>
+    <button onclick="toggleSidebar()" class="btn">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <nav class="space-y-2">
+    <button onclick="showSection('dashboard')" class="btn w-full flex items-center gap-2">
+      <i class="fa-solid fa-chart-line"></i>
+      <span class="hide-when-collapsed">Dashboard</span>
+    </button>
+
+    <button onclick="showSection('transactions')" class="btn w-full flex items-center gap-2">
+      <i class="fa-solid fa-wallet"></i>
+      <span class="hide-when-collapsed">Transaksi</span>
+    </button>
+
+    <button onclick="showSection('reports')" class="btn w-full flex items-center gap-2">
+      <i class="fa-solid fa-file-invoice"></i>
+      <span class="hide-when-collapsed">Laporan</span>
+    </button>
+  </nav>
+</aside>
+
+<!-- ================= CONTENT ================= -->
+<main class="ml-[260px] w-full p-8 transition">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="space-y-6">
+
+  <h1 class="text-2xl font-bold">Dashboard</h1>
+
+  <div class="grid md:grid-cols-3 gap-4">
+    <div class="glass p-5">
+      <p>Saldo</p>
+      <h2 id="balance" class="text-3xl font-bold">Rp 0</h2>
+    </div>
+    <div class="glass p-5">
+      <p>Pemasukan</p>
+      <h2 id="totalIncome" class="text-2xl font-semibold text-emerald-600">Rp 0</h2>
+    </div>
+    <div class="glass p-5">
+      <p>Pengeluaran</p>
+      <h2 id="totalExpense" class="text-2xl font-semibold text-red-500">Rp 0</h2>
+    </div>
+  </div>
+
+  <div class="glass p-6">
+    <div class="flex justify-between mb-3">
+      <h3 class="font-semibold">Grafik Pemasukan & Pengeluaran</h3>
+      <button onclick="resetFilters()" class="btn">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+    </div>
+    <canvas id="chart"></canvas>
+  </div>
+</section>
+
+<!-- TRANSACTIONS -->
+<section id="transactions" class="hidden space-y-4">
+  <div class="flex justify-between items-center">
+    <h2 class="text-xl font-semibold">Manajemen Transaksi</h2>
+    <button onclick="openModal()" class="btn flex items-center gap-2">
+      <i class="fa-solid fa-plus"></i> Tambah Transaksi
+    </button>
+  </div>
+
+  <div class="glass p-4">
+    <table class="w-full">
+      <thead class="border-b">
+        <tr>
+          <th class="p-2 text-left">Tanggal</th>
+          <th class="p-2 text-left">Kategori</th>
+          <th class="p-2 text-left">Jenis</th>
+          <th class="p-2 text-left">Jumlah</th>
+          <th class="p-2 text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="table"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="hidden space-y-4">
+  <h2 class="text-xl font-semibold">Laporan Bulanan</h2>
+
+  <div class="glass p-4 flex gap-3">
+    <input id="monthReport" type="month" class="glass p-2">
+    <button onclick="applyMonthlyReport()" class="btn">
+      <i class="fa-solid fa-magnifying-glass-chart"></i> Tampilkan
+    </button>
+    <button onclick="exportExcel()" class="btn">
+      <i class="fa-solid fa-file-excel"></i> Excel
+    </button>
+    <button onclick="exportPDF()" class="btn">
+      <i class="fa-solid fa-file-pdf"></i> PDF
+    </button>
+  </div>
+</section>
+
+</main>
+</div>
+
+
+<!-- ================= MODAL FORM ================= -->
+<div id="modal" class="fixed inset-0 hidden modal-bg flex items-center justify-center">
+  <div class="glass p-6 w-[420px]">
+    <h3 id="modalTitle" class="text-lg font-semibold mb-3"></h3>
+
+    <div class="space-y-2">
+      <input id="dateInput" type="date" class="glass p-2 w-full">
+      <input id="descInput" placeholder="Deskripsi" class="glass p-2 w-full">
+      <input id="amountInput" placeholder="Jumlah" class="glass p-2 w-full">
+      <select id="typeInput" class="glass p-2 w-full">
+        <option value="income">Pemasukan</option>
+        <option value="expense">Pengeluaran</option>
+      </select>
+      <input id="categoryInput" placeholder="Kategori" class="glass p-2 w-full">
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button onclick="closeModal()" class="btn">Batal</button>
+      <button id="saveBtn" class="btn bg-indigo-500 text-white">Simpan</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+let transactions = JSON.parse(localStorage.getItem("transactions")||"[]");
+let editIndex=null;
+const formatIDR = n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR"}).format(n);
+
+/* Sidebar */
+function toggleSidebar(){sidebar.classList.toggle("collapsed");}
+function showSection(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+/* SweetAlert */
+const ok=msg=>Swal.fire({icon:"success",title:msg,showConfirmButton:false,timer:1200});
+const ask=(msg,cb)=>Swal.fire({icon:"warning",title:msg,showCancelButton:true}).then(r=>r.isConfirmed&&cb());
+
+/* Modal */
+function openModal(edit=false,i=null){
+  modal.classList.remove("hidden");
+  modalTitle.textContent=edit?"Edit Transaksi":"Tambah Transaksi";
+  saveBtn.onclick=()=>saveTransaction(edit,i);
+}
+function closeModal(){modal.classList.add("hidden");}
+
+/* Save */
+function saveTransaction(edit=false,i=null){
+  const t={
+    date:dateInput.value,
+    desc:descInput.value,
+    category:categoryInput.value,
+    amount:Number(amountInput.value.replace(/\D/g,'')),
+    type:typeInput.value
+  };
+  if(!t.desc||!t.amount) return Swal.fire("Lengkapi data");
+
+  if(edit){transactions[i]=t; ok("Transaksi diperbarui");}
+  else{transactions.push(t); ok("Transaksi ditambahkan");}
+
+  localStorage.setItem("transactions",JSON.stringify(transactions));
+  closeModal(); render();
+}
+
+/* Delete */
+function deleteTransaction(i){
+  ask("Hapus transaksi ini?",()=>{transactions.splice(i,1);localStorage.setItem("transactions",JSON.stringify(transactions));ok("Dihapus");render();});
+}
+
+/* Render Table + Stats */
+let chart;
+function render(list=transactions){
+  table.innerHTML="";
+  let income=0,expense=0;
+
+  list.forEach((t,i)=>{
+    if(t.type==="income") income+=t.amount; else expense+=t.amount;
+
+    table.innerHTML+=`
+      <tr class="table-row">
+        <td class="p-2">${t.date}</td>
+        <td class="p-2">${t.category}</td>
+        <td class="p-2">${t.type==="income"?"Pemasukan":"Pengeluaran"}</td>
+        <td class="p-2">${formatIDR(t.amount)}</td>
+        <td class="p-2 text-center flex justify-center gap-2">
+          <button class="btn" onclick="openModal(true,${i})"><i class='fa-solid fa-pen-to-square'></i></button>
+          <button class="btn" onclick="deleteTransaction(${i})"><i class='fa-solid fa-trash'></i></button>
+        </td>
+      </tr>`;
+  });
+
+  balance.textContent=formatIDR(income-expense);
+  totalIncome.textContent=formatIDR(income);
+  totalExpense.textContent=formatIDR(expense);
+
+  if(chart) chart.destroy();
+  chart=new Chart(chartEl.getContext("2d"),{
+    type:"bar",
+    data:{labels:["Pemasukan","Pengeluaran"],datasets:[{data:[income,expense]}]}
+  });
+}
+const chartEl=document.getElementById("chart");
+render();
+
+/* Filters / Reports */
+function applyMonthlyReport(){
+  const m=monthReport.value;
+  if(!m)return;
+  render(transactions.filter(t=>t.date.startsWith(m)));
+}
+function resetFilters(){render();}
+
+/* Export */
+function exportExcel(){
+  const ws=XLSX.utils.json_to_sheet(transactions);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Data");
+  XLSX.writeFile(wb,"finora.xlsx");
+  ok("Export Excel berhasil");
+}
+async function exportPDF(){
+  const{jsPDF}=window.jspdf;
+  const pdf=new jsPDF();
+  pdf.text("Laporan Finora",10,10);
+  let y=20;
+  transactions.forEach(t=>{pdf.text(`${t.date} - ${t.desc} - ${formatIDR(t.amount)}`,10,y);y+=8;});
+  pdf.save("finora.pdf");
+  ok("Export PDF berhasil");
+}
+</script>
+
+</body>
+</html>

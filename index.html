@@ -14,117 +14,92 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
 
 <style>
-body{
-  font-family:'Poppins',sans-serif;
-  background:linear-gradient(135deg,#e8ecff,#f9fbff);
-}
-.dark body{background:linear-gradient(135deg,#0f172a,#020617);}
-.glass{
-  backdrop-filter:blur(18px);
-  border-radius:22px;
-  border:1px solid rgba(255,255,255,.35);
-  background:rgba(255,255,255,.45);
-  box-shadow:0 15px 28px rgba(0,0,0,.08);
-  transition:.25s ease;
-}
-.dark .glass{background:rgba(20,20,20,.55);border-color:rgba(255,255,255,.12);}
-.glass:hover{transform:translateY(-2px);}
-.btn{
-  border-radius:14px;
-  padding:.6rem 1rem;
-  background:rgba(255,255,255,.6);
-  border:1px solid rgba(255,255,255,.4);
-  backdrop-filter:blur(10px);
-  transition:.25s;
-}
-.dark .btn{background:rgba(30,30,30,.6);}
-.btn:hover{background:white;}
-.table-row:hover{background:rgba(0,0,0,.03);}
-.sidebar{transition:.3s;width:250px;}
-.sidebar.collapsed{width:70px;}
-.hide-when-collapsed{transition:.2s;}
-.sidebar.collapsed .hide-when-collapsed{opacity:0;pointer-events:none;}
+body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#e8ecff,#f9fbff);}
+.glass{backdrop-filter:blur(16px);border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.5);box-shadow:0 12px 24px rgba(0,0,0,.06);}
+.btn{border-radius:14px;padding:.55rem .9rem;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.4);}
+.btn:hover{background:white}
+.sidebar{transition:.3s;width:260px}
+.sidebar.collapsed{translate:-100% 0}
+@media(min-width:1024px){.sidebar.collapsed{translate:0}}
 .modal-bg{background:rgba(0,0,0,.45);}
-input,select{outline:none;}
+.table-row:hover{background:rgba(0,0,0,.03);}
 </style>
 </head>
 
 <body class="min-h-screen">
 
-<div class="flex">
+<div class="flex w-full">
 
-<!-- ================= SIDEBAR ================= -->
-<aside id="sidebar" class="sidebar glass h-screen p-4 fixed">
+<!-- ===== SIDEBAR (Drawer on Mobile) ===== -->
+<aside id="sidebar" class="sidebar glass fixed lg:relative h-full p-4 z-40 -translate-x-full lg:translate-x-0">
   <div class="flex justify-between items-center mb-6">
-    <h2 class="font-bold text-lg hide-when-collapsed">Finora</h2>
-    <button onclick="toggleSidebar()" class="btn">
-      <i class="fa-solid fa-bars"></i>
-    </button>
+    <h2 class="font-bold text-lg">Finora</h2>
+    <button onclick="toggleSidebar()" class="btn lg:hidden"><i class="fa-solid fa-xmark"></i></button>
   </div>
 
   <nav class="space-y-2">
     <button onclick="showSection('dashboard')" class="btn w-full flex items-center gap-2">
-      <i class="fa-solid fa-chart-line"></i>
-      <span class="hide-when-collapsed">Dashboard</span>
+      <i class="fa-solid fa-chart-line"></i> <span>Dashboard</span>
     </button>
-
     <button onclick="showSection('transactions')" class="btn w-full flex items-center gap-2">
-      <i class="fa-solid fa-wallet"></i>
-      <span class="hide-when-collapsed">Transaksi</span>
+      <i class="fa-solid fa-wallet"></i> <span>Transaksi</span>
     </button>
-
     <button onclick="showSection('reports')" class="btn w-full flex items-center gap-2">
-      <i class="fa-solid fa-file-invoice"></i>
-      <span class="hide-when-collapsed">Laporan</span>
+      <i class="fa-solid fa-file-invoice"></i> <span>Laporan</span>
     </button>
   </nav>
 </aside>
 
-<!-- ================= CONTENT ================= -->
-<main class="ml-[260px] w-full p-8 transition">
+<!-- ===== TOP BAR MOBILE ===== -->
+<header class="lg:hidden w-full p-4 flex items-center gap-3">
+  <button onclick="toggleSidebar()" class="btn"><i class="fa-solid fa-bars"></i></button>
+  <h1 class="font-semibold">Finora</h1>
+</header>
+
+<!-- ===== CONTENT ===== -->
+<main class="w-full lg:ml-[260px] p-4 md:p-6 lg:p-8 transition">
 
 <!-- DASHBOARD -->
 <section id="dashboard" class="space-y-6">
+  <h1 class="text-xl md:text-2xl font-bold">Dashboard</h1>
 
-  <h1 class="text-2xl font-bold">Dashboard</h1>
-
-  <div class="grid md:grid-cols-3 gap-4">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <div class="glass p-5">
       <p>Saldo</p>
-      <h2 id="balance" class="text-3xl font-bold">Rp 0</h2>
+      <h2 id="balance" class="text-2xl md:text-3xl font-bold">Rp 0</h2>
     </div>
     <div class="glass p-5">
       <p>Pemasukan</p>
-      <h2 id="totalIncome" class="text-2xl font-semibold text-emerald-600">Rp 0</h2>
+      <h2 id="totalIncome" class="text-xl md:text-2xl font-semibold text-emerald-600">Rp 0</h2>
     </div>
     <div class="glass p-5">
       <p>Pengeluaran</p>
-      <h2 id="totalExpense" class="text-2xl font-semibold text-red-500">Rp 0</h2>
+      <h2 id="totalExpense" class="text-xl md:text-2xl font-semibold text-red-500">Rp 0</h2>
     </div>
   </div>
 
-  <div class="glass p-6">
-    <div class="flex justify-between mb-3">
+  <div class="glass p-4 md:p-6">
+    <div class="flex flex-wrap justify-between gap-2 mb-3">
       <h3 class="font-semibold">Grafik Pemasukan & Pengeluaran</h3>
-      <button onclick="resetFilters()" class="btn">
-        <i class="fa-solid fa-rotate-left"></i> Reset
-      </button>
+      <button onclick="resetFilters()" class="btn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
     </div>
-    <canvas id="chart"></canvas>
+    <div class="w-full overflow-hidden">
+      <canvas id="chart"></canvas>
+    </div>
   </div>
 </section>
 
 <!-- TRANSACTIONS -->
 <section id="transactions" class="hidden space-y-4">
-  <div class="flex justify-between items-center">
+  <div class="flex flex-wrap justify-between items-center gap-2">
     <h2 class="text-xl font-semibold">Manajemen Transaksi</h2>
     <button onclick="openModal()" class="btn flex items-center gap-2">
       <i class="fa-solid fa-plus"></i> Tambah Transaksi
     </button>
   </div>
 
-  <div class="glass p-4">
-    <table class="w-full">
+  <div class="glass p-3 md:p-4 overflow-x-auto rounded-2xl">
+    <table class="w-full min-w-[650px]">
       <thead class="border-b">
         <tr>
           <th class="p-2 text-left">Tanggal</th>
@@ -143,7 +118,7 @@ input,select{outline:none;}
 <section id="reports" class="hidden space-y-4">
   <h2 class="text-xl font-semibold">Laporan Bulanan</h2>
 
-  <div class="glass p-4 flex gap-3">
+  <div class="glass p-3 md:p-4 flex flex-wrap gap-2">
     <input id="monthReport" type="month" class="glass p-2">
     <button onclick="applyMonthlyReport()" class="btn">
       <i class="fa-solid fa-magnifying-glass-chart"></i> Tampilkan
@@ -160,10 +135,9 @@ input,select{outline:none;}
 </main>
 </div>
 
-
-<!-- ================= MODAL FORM ================= -->
-<div id="modal" class="fixed inset-0 hidden modal-bg flex items-center justify-center">
-  <div class="glass p-6 w-[420px]">
+<!-- ===== MODAL ===== -->
+<div id="modal" class="fixed inset-0 hidden modal-bg flex items-center justify-center p-4">
+  <div class="glass p-5 w-full max-w-[420px]">
     <h3 id="modalTitle" class="text-lg font-semibold mb-3"></h3>
 
     <div class="space-y-2">
@@ -184,21 +158,23 @@ input,select{outline:none;}
   </div>
 </div>
 
-
 <script>
 let transactions = JSON.parse(localStorage.getItem("transactions")||"[]");
-let editIndex=null;
-const formatIDR = n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR"}).format(n);
+let chart,editIndex=null;
+const formatIDR=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR"}).format(n);
 
-/* Sidebar */
-function toggleSidebar(){sidebar.classList.toggle("collapsed");}
+/* Sidebar Drawer */
+function toggleSidebar(){sidebar.classList.toggle("-translate-x-full");}
+
+/* Sections */
 function showSection(id){
   document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
   document.getElementById(id).classList.remove("hidden");
+  toggleSidebar(); // auto close on mobile
 }
 
-/* SweetAlert */
-const ok=msg=>Swal.fire({icon:"success",title:msg,showConfirmButton:false,timer:1200});
+/* Alerts */
+const ok=msg=>Swal.fire({icon:"success",title:msg,showConfirmButton:false,timer:1100});
 const ask=(msg,cb)=>Swal.fire({icon:"warning",title:msg,showCancelButton:true}).then(r=>r.isConfirmed&&cb());
 
 /* Modal */
@@ -218,10 +194,10 @@ function saveTransaction(edit=false,i=null){
     amount:Number(amountInput.value.replace(/\D/g,'')),
     type:typeInput.value
   };
-  if(!t.desc||!t.amount) return Swal.fire("Lengkapi data");
+  if(!t.date||!t.desc||!t.amount) return Swal.fire("Lengkapi data");
 
-  if(edit){transactions[i]=t; ok("Transaksi diperbarui");}
-  else{transactions.push(t); ok("Transaksi ditambahkan");}
+  edit ? (transactions[i]=t, ok("Transaksi diperbarui"))
+       : (transactions.push(t), ok("Transaksi ditambahkan"));
 
   localStorage.setItem("transactions",JSON.stringify(transactions));
   closeModal(); render();
@@ -229,29 +205,31 @@ function saveTransaction(edit=false,i=null){
 
 /* Delete */
 function deleteTransaction(i){
-  ask("Hapus transaksi ini?",()=>{transactions.splice(i,1);localStorage.setItem("transactions",JSON.stringify(transactions));ok("Dihapus");render();});
+  ask("Hapus transaksi ini?",()=>{
+    transactions.splice(i,1);
+    localStorage.setItem("transactions",JSON.stringify(transactions));
+    ok("Dihapus"); render();
+  });
 }
 
-/* Render Table + Stats */
-let chart;
+/* Render */
 function render(list=transactions){
   table.innerHTML="";
   let income=0,expense=0;
 
   list.forEach((t,i)=>{
-    if(t.type==="income") income+=t.amount; else expense+=t.amount;
-
+    t.type==="income"? income+=t.amount : expense+=t.amount;
     table.innerHTML+=`
-      <tr class="table-row">
-        <td class="p-2">${t.date}</td>
-        <td class="p-2">${t.category}</td>
-        <td class="p-2">${t.type==="income"?"Pemasukan":"Pengeluaran"}</td>
-        <td class="p-2">${formatIDR(t.amount)}</td>
-        <td class="p-2 text-center flex justify-center gap-2">
-          <button class="btn" onclick="openModal(true,${i})"><i class='fa-solid fa-pen-to-square'></i></button>
-          <button class="btn" onclick="deleteTransaction(${i})"><i class='fa-solid fa-trash'></i></button>
-        </td>
-      </tr>`;
+    <tr class="table-row">
+      <td class="p-2">${t.date}</td>
+      <td class="p-2">${t.category}</td>
+      <td class="p-2">${t.type==="income"?"Pemasukan":"Pengeluaran"}</td>
+      <td class="p-2">${formatIDR(t.amount)}</td>
+      <td class="p-2 text-center flex justify-center gap-2">
+        <button class="btn" onclick="openModal(true,${i})"><i class="fa-solid fa-pen-to-square"></i></button>
+        <button class="btn" onclick="deleteTransaction(${i})"><i class="fa-solid fa-trash"></i></button>
+      </td>
+    </tr>`;
   });
 
   balance.textContent=formatIDR(income-expense);
@@ -259,18 +237,17 @@ function render(list=transactions){
   totalExpense.textContent=formatIDR(expense);
 
   if(chart) chart.destroy();
-  chart=new Chart(chartEl.getContext("2d"),{
+  chart=new Chart(document.getElementById("chart"),{
     type:"bar",
-    data:{labels:["Pemasukan","Pengeluaran"],datasets:[{data:[income,expense]}]}
+    data:{labels:["Pemasukan","Pengeluaran"],datasets:[{data:[income,expense]}]},
+    options:{responsive:true,maintainAspectRatio:false}
   });
 }
-const chartEl=document.getElementById("chart");
 render();
 
-/* Filters / Reports */
+/* Reports */
 function applyMonthlyReport(){
-  const m=monthReport.value;
-  if(!m)return;
+  const m=monthReport.value; if(!m)return;
   render(transactions.filter(t=>t.date.startsWith(m)));
 }
 function resetFilters(){render();}
@@ -285,12 +262,10 @@ function exportExcel(){
 }
 async function exportPDF(){
   const{jsPDF}=window.jspdf;
-  const pdf=new jsPDF();
+  const pdf=new jsPDF(); let y=20;
   pdf.text("Laporan Finora",10,10);
-  let y=20;
   transactions.forEach(t=>{pdf.text(`${t.date} - ${t.desc} - ${formatIDR(t.amount)}`,10,y);y+=8;});
-  pdf.save("finora.pdf");
-  ok("Export PDF berhasil");
+  pdf.save("finora.pdf"); ok("Export PDF berhasil");
 }
 </script>
 
